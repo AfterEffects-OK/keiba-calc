@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>馬券マークシート全対応・軸馬紐馬組合せ計算機</title>
+  <style>
+    :root {
+      --bg: #0f1215;
+      --panel: #191e24;
+      --panel-border: #2c343e;
+      --sheet-bg: #f6f7f1;
+      --sheet-ink: #1e293b;
+      --mark-fill: #22262b;
+      --green: #15803d;
+      --orange: #c2410c;
+      --blue: #1d4ed8;
+      --purple: #6d28d9;
+      --accent-text: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: #f1f5f9;
+      padding: 10px;
+      line-height: 1.4;
+    }
+    .container { max-width: 1360px; margin: 0 auto; }
+
+    /* ヘッダー・総合計バー */
+    .top-bar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--panel); border: 1px solid var(--panel-border);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    }
+    .stats-group { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; width: 100%; }
+    .stat-box {
+      background: #12161b; border: 1px solid #262e38; border-radius: 8px;
+      padding: 6px 12px; flex: 1; min-width: 210px;
+    }
+    .stat-box .lbl { font-size: 0.7rem; color: #94a3b8; }
+    .stat-box .val { font-size: 1.1rem; font-weight: bold; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+    .stat-box.list-box .val { color: #38bdf8; }
+    .stat-box.grand-box { border-color: #22c55e; background: #0f2417; }
+    .stat-box.grand-box .val { color: #86efac; font-size: 1.22rem; }
+
+    .btn {
+      appearance: none; border: none; border-radius: 6px; padding: 8px 14px;
+      font-size: 0.84rem; font-weight: bold; cursor: pointer; transition: 0.12s;
+    }
+    .btn-primary { background: #16a34a; color: #fff; }
+    .btn-primary:hover { background: #15803d; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-danger { background: #7f1d1d; color: #fecaca; }
+
+    /* マークシート内専用ボタンスタイル */
+    .btn-sheet-clear {
+      background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1;
+    }
+    .btn-sheet-clear:hover { background: #cbd5e1; }
+    .btn-sheet-add {
+      background: #15803d; color: #fff; box-shadow: 0 2px 6px rgba(21,128,61,0.3);
+    }
+    .btn-sheet-add:hover { background: #166534; }
+
+    /* 2列メインエリア（左：マークシート / 右：軸馬・紐馬 組合せ一覧） */
+    .main-two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 960px) {
+      .main-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* マークシート本体 */
+    .sheet {
+      background: var(--sheet-bg); color: var(--sheet-ink);
+      border-radius: 10px; padding: 12px;
+      border: 3px solid var(--green);
+    }
+    .sheet.theme-box { border-color: var(--orange); }
+    .sheet.theme-nagashi { border-color: var(--blue); }
+    .sheet.theme-multi { border-color: var(--purple); }
+
+    .sheet-sec-title {
+      display: inline-block; font-size: 0.75rem; font-weight: bold; color: #fff;
+      background: var(--green); padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+    }
+    .sheet.theme-box .sheet-sec-title { background: var(--orange); }
+    .sheet.theme-nagashi .sheet-sec-title { background: var(--blue); }
+    .sheet.theme-multi .sheet-sec-title { background: var(--purple); }
+
+    .mark-row-flex {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;
+      padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1;
+    }
+    .oval-btn {
+      appearance: none; background: #fff; color: #b91c1c;
+      border: 2px solid #dc2626; border-radius: 999px;
+      min-width: 44px; height: 27px; padding: 0 9px;
+      font-size: 0.78rem; font-weight: bold; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .oval-btn.active {
+      background: var(--mark-fill); color: #fff; border-color: var(--mark-fill);
+      box-shadow: inset 0 0 0 2px #fff;
+    }
+
+    /* マークシート行（横並びグリッド） */
+    .mark-grid-table { display: flex; flex-direction: column; gap: 8px; }
+    .mark-line {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px;
+      display: grid; grid-template-columns: 115px 1fr; gap: 8px; align-items: center;
+    }
+    @media (max-width: 560px) {
+      .mark-line { grid-template-columns: 1fr; }
+    }
+    .line-meta { display: flex; flex-direction: column; gap: 4px; }
+    .line-title { font-size: 0.8rem; font-weight: bold; color: #0f172a; }
+    .line-sub { font-size: 0.68rem; color: #64748b; }
+    .line-clear {
+      align-self: flex-start; font-size: 0.68rem; background: #e2e8f0;
+      border: none; border-radius: 4px; padding: 2px 7px; cursor: pointer; color: #334155;
+    }
+    .numbers-belt {
+      display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px;
+    }
+    @media (max-width: 480px) {
+      .numbers-belt { grid-template-columns: repeat(6, 1fr); }
+    }
+    .num-oval {
+      border: 1.8px solid #dc2626; border-radius: 999px; background: #fff;
+      color: #b91c1c; font-weight: bold; font-size: 0.82rem; height: 27px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      user-select: none;
+    }
+    .num-oval.active {
+      background: var(--mark-fill); color: #fff; border-color: var(--mark-fill);
+    }
+
+    /* マークシート内下部アクションバー */
+    .sheet-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* パネル共通 */
+    .panel {
+      background: var(--panel); border: 1px solid var(--panel-border);
+      border-radius: 10px; padding: 12px; margin-bottom: 14px;
+    }
+    .main-two-col .panel {
+      margin-bottom: 0;
+    }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px;
+    }
+    .panel-title { font-size: 0.9rem; font-weight: bold; color: #f8fafc; }
+
+    /* 軸馬・紐馬 組合せカード */
+    .axis-himo-box {
+      background: #12171e; border: 1px solid #2b3544; border-radius: 8px; padding: 10px;
+    }
+    .axis-himo-status {
+      display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; margin-bottom: 8px;
+    }
+    .tag-axis { color: #fbbf24; font-weight: bold; }
+    .tag-himo { color: #38bdf8; font-weight: bold; }
+    .combo-chips-wrap {
+      display: flex; flex-wrap: wrap; gap: 5px; max-height: 150px; overflow-y: auto;
+      padding: 8px; background: #0c0f14; border-radius: 6px; border: 1px solid #222933;
+      margin-bottom: 10px;
+    }
+    .combo-chip {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 4px; padding: 2px 6px; font-size: 0.76rem; font-family: monospace;
+    }
+
+    /* 全券種組合せ一覧 */
+    .all-types-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 7px;
+      max-height: 360px; overflow-y: auto; padding-right: 2px;
+    }
+    .type-combo-card {
+      background: #0d1117; border: 1px solid #242c37; border-radius: 7px; padding: 7px;
+    }
+    .type-combo-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; font-weight: bold; margin-bottom: 4px; color: #e2e8f0;
+    }
+    .type-combo-body {
+      font-size: 0.73rem; font-family: monospace; color: #cbd5e1;
+      max-height: 64px; overflow-y: auto; word-break: break-all;
+    }
+
+    /* 資金配分・買い目テーブル */
+    .alloc-controls {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+    }
+    .tab-btn {
+      background: #262e38; color: #cbd5e1; border: 1px solid #3b4654;
+      border-radius: 6px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer;
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; font-weight: bold; }
+    input[type="number"] {
+      background: #0f172a; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 5px; padding: 5px 8px; font-size: 0.88rem; width: 100px; text-align: right;
+    }
+    .tickets-table-wrap { max-height: 290px; overflow-y: auto; border: 1px solid #2c343e; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #262e38; text-align: left; }
+    th { background: #13171c; color: #94a3b8; position: sticky; top: 0; }
+    .num-col { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 4px;
+      font-size: 0.72rem; font-weight: bold; background: #334155; color: #e2e8f0;
+    }
+
+    /* 投票リスト */
+    .cart-summary-banner {
+      background: #12171e; border: 1px solid #2c343e; border-radius: 8px;
+      padding: 8px 12px; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.85rem;
+    }
+    .cart-summary-banner strong { color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .cart-item {
+      background: #13171c; border: 1px solid #2c343e; border-radius: 8px;
+      padding: 9px 11px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .cart-meta { font-size: 0.82rem; }
+    .cart-tickets { font-size: 0.74rem; color: #94a3b8; margin-top: 3px; word-break: break-all; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 上部ステータス＆合算バー -->
+  <div class="top-bar">
+    <div class="stats-group">
+      <div class="stat-box">
+        <div class="lbl">現在のシート（合計点数 / 合計金額）</div>
+        <div class="val"><span id="curPoints">0</span>点 / <span id="curAmount">0</span>円</div>
+      </div>
+      <div class="stat-box list-box">
+        <div class="lbl">投票リスト（<span id="cartCount">0</span>枚・合計点数 / 合計金額）</div>
+        <div class="val"><span id="listPoints">0</span>点 / <span id="listAmount">0</span>円</div>
+      </div>
+      <div class="stat-box grand-box">
+        <div class="lbl">全合算（合計点数 / 合計金額）</div>
+        <div class="val"><span id="grandPoints">0</span>点 / <span id="grandAmount">0</span>円</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2列レイアウト：左（マークシート） / 右（軸馬・紐馬 組合せ一覧） -->
+  <div class="main-two-col">
+    <!-- 左列：マークシート本体 -->
+    <div id="sheetCard" class="sheet">
+      <div class="sheet-sec-title">1. 式別（全8券種）</div>
+      <div class="mark-row-flex" id="typeSelector"></div>
+
+      <div class="sheet-sec-title">2. 買い方・軸紐ながし方式</div>
+      <div class="mark-row-flex" id="methodSelector"></div>
+
+      <div class="sheet-sec-title">3. 馬番・枠番マーク欄（軸馬・紐馬／着順・列）</div>
+      <div class="mark-grid-table" id="markRowsContainer"></div>
+
+      <!-- マークシート内アクションボタン -->
+      <div class="sheet-footer">
+        <button class="btn btn-sheet-clear" onclick="clearSheetMarks()">マーク全消去</button>
+        <button class="btn btn-sheet-add" onclick="addToCart()">＋ 投票リストに追加</button>
+      </div>
+    </div>
+
+    <!-- 右列：軸馬・紐馬 組合せ表示パネル（全券種対応） -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">軸馬・紐馬 組合せ一覧（選択券種: <span id="comboCountLabel">0</span>点）</div>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <span id="copyStatus" style="font-size:0.75rem; color:#4ade80;"></span>
+          <button class="btn btn-secondary" style="padding:5px 9px;font-size:0.76rem;" onclick="copyCombinations()">選択券種コピー</button>
+          <button class="btn btn-secondary" style="padding:5px 9px;font-size:0.76rem;" onclick="copyAllTypesCombinations()">全8券種コピー</button>
+        </div>
+      </div>
+      <div class="axis-himo-box">
+        <div class="axis-himo-status">
+          <div><span class="tag-axis">軸馬（1行目）:</span> <span id="axisSummary">未選択</span></div>
+          <div><span class="tag-himo">紐馬・相手（2行目）:</span> <span id="himoSummary">未選択</span></div>
+        </div>
+
+        <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:4px;">■ 現在の買い目（全件表示）</div>
+        <div class="combo-chips-wrap" id="comboChipsArea">
+          <span style="color:#94a3b8; font-size:0.78rem;">軸馬と紐馬をマークすると、ここに具体的な組合せがすべて表示されます。</span>
+        </div>
+
+        <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:6px;">■ 全8券種 軸馬・紐馬 組合せ早見（軸馬・紐馬選択ベース）</div>
+        <div class="all-types-grid" id="allTypesComboGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 資金配分＆買い目パネル -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">4. 資金配分＆買い目プレビュー</div>
+      <div style="font-size:0.78rem; color:#94a3b8;" id="syntheticOddsInfo">合成オッズ: -</div>
+    </div>
+
+    <div class="alloc-controls">
+      <button class="tab-btn active" data-alloc="flat" onclick="setAllocMode('flat')">一律金額</button>
+      <button class="tab-btn" data-alloc="budget" onclick="setAllocMode('budget')">予算均等配分</button>
+      <button class="tab-btn" data-alloc="odds" onclick="setAllocMode('odds')">オッズ均等払戻</button>
+
+      <div id="allocInputArea" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="tickets-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>買い目（組合せ）</th>
+            <th class="num-col" id="oddsColHeader" style="display:none;">オッズ</th>
+            <th class="num-col">購入金額(円)</th>
+            <th class="num-col" id="payoutColHeader" style="display:none;">払戻見込(円)</th>
+          </tr>
+        </thead>
+        <tbody id="ticketsTableBody">
+          <tr><td colspan="4" style="color:#94a3b8; text-align:center; padding:16px;">マークを選択すると買い目が生成されます</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 複数シート合算リスト -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">5. 投票リスト（複数シート合算）</div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary" onclick="exportCartJson()">JSON保存</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">JSON読込</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importCartJson(event)" />
+        <button class="btn btn-danger" onclick="clearCart()">リスト全削除</button>
+      </div>
+    </div>
+    <div class="cart-summary-banner">
+      <div>登録シート数: <strong id="bannerSheets">0</strong> 枚</div>
+      <div>リスト合計点数: <strong id="bannerPoints">0</strong> 点</div>
+      <div>リスト合計金額: <strong id="bannerAmount">0</strong> 円</div>
+    </div>
+    <div id="cartList">
+      <div style="color:#94a3b8; font-size:0.82rem;">「＋ 投票リストに追加」を押すと、ここに複数シートが合算されます。</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const BET_TYPES = [
+    { id: "win", label: "単勝", count: 1, ordered: false, max: 18 },
+    { id: "place", label: "複勝", count: 1, ordered: false, max: 18 },
+    { id: "bracket", label: "枠連", count: 2, ordered: false, max: 8, allowSame: true },
+    { id: "quinella", label: "馬連", count: 2, ordered: false, max: 18 },
+    { id: "wide", label: "ワイド", count: 2, ordered: false, max: 18 },
+    { id: "exacta", label: "馬単", count: 2, ordered: true, max: 18 },
+    { id: "trio", label: "三連複", count: 3, ordered: false, max: 18 },
+    { id: "trifecta", label: "三連単", count: 3, ordered: true, max: 18 }
+  ];
+
+  function getAvailableMethods(typeId) {
+    if (typeId === "win" || typeId === "place") {
+      return [{ id: "axis_himo", label: "軸馬・紐馬選択", theme: "theme-nagashi" }];
+    }
+    if (typeId === "bracket" || typeId === "quinella" || typeId === "wide") {
+      return [
+        { id: "axis_himo", label: "軸馬・紐馬ながし", theme: "theme-nagashi" },
+        { id: "formation", label: "フォーメーション", theme: "" },
+        { id: "box", label: "ボックス", theme: "theme-box" }
+      ];
+    }
+    if (typeId === "exacta") {
+      return [
+        { id: "exacta_1st", label: "軸馬(1着)→紐馬ながし", theme: "theme-nagashi" },
+        { id: "exacta_multi", label: "軸馬・紐馬マルチ", theme: "theme-multi" },
+        { id: "exacta_2nd", label: "紐馬(1着)→軸馬(2着)", theme: "theme-nagashi" },
+        { id: "formation", label: "フォーメーション", theme: "" },
+        { id: "box", label: "ボックス", theme: "theme-box" }
+      ];
+    }
+    if (typeId === "trio") {
+      return [
+        { id: "trio_1axis", label: "軸1頭＋紐馬ながし", theme: "theme-nagashi" },
+        { id: "trio_2axis", label: "軸2頭＋紐馬ながし", theme: "theme-nagashi" },
+        { id: "formation", label: "フォーメーション", theme: "" },
+        { id: "box", label: "ボックス", theme: "theme-box" }
+      ];
+    }
+    return [
+      { id: "tri_1st", label: "軸馬(1着)→紐馬ながし", theme: "theme-nagashi" },
+      { id: "tri_multi1", label: "軸1頭・紐馬マルチ", theme: "theme-multi" },
+      { id: "tri_multi2", label: "軸2頭・紐馬マルチ", theme: "theme-multi" },
+      { id: "tri_2nd", label: "軸馬(2着)固定ながし", theme: "theme-nagashi" },
+      { id: "tri_3rd", label: "軸馬(3着)固定ながし", theme: "theme-nagashi" },
+      { id: "tri_12", label: "1・2着固定ながし", theme: "theme-nagashi" },
+      { id: "tri_13", label: "1・3着固定ながし", theme: "theme-nagashi" },
+      { id: "tri_23", label: "2・3着固定ながし", theme: "theme-nagashi" },
+      { id: "formation", label: "フォーメーション", theme: "" },
+      { id: "box", label: "ボックス", theme: "theme-box" }
+    ];
+  }
+
+  const state = {
+    type: "quinella",
+    method: "axis_himo",
+    rows: [new Set(), new Set(), new Set()],
+    allocMode: "flat",
+    unitPrice: 100,
+    totalBudget: 3000,
+    customAmounts: {},
+    customOdds: {},
+    cart: []
+  };
+
+  function permutations(arr, r) {
+    if (r === 1) return arr.map(v => [v]);
+    const res = [];
+    arr.forEach((v, i) => {
+      const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+      permutations(rest, r - 1).forEach(p => res.push([v, ...p]));
+    });
+    return res;
+  }
+
+  function combinations(arr, r) {
+    if (r === 1) return arr.map(v => [v]);
+    const res = [];
+    arr.forEach((v, i) => {
+      combinations(arr.slice(i + 1), r - 1).forEach(c => res.push([v, ...c]));
+    });
+    return res;
+  }
+
+  function generateAxisHimoByType(typeObj, axisSet, himoSet) {
+    const validMax = typeObj.max;
+    const ax = [...axisSet].filter(n => n <= validMax).sort((a, b) => a - b);
+    const hm = [...himoSet].filter(n => n <= validMax).sort((a, b) => a - b);
+
+    const seen = new Set();
+    const list = [];
+    const add = (arr) => {
+      if (!typeObj.allowSame && new Set(arr).size !== typeObj.count) return;
+      const key = typeObj.ordered ? arr.join("→") : [...arr].sort((a, b) => a - b).join("-");
+      if (!seen.has(key)) {
+        seen.add(key);
+        list.push(key);
+      }
+    };
+
+    if (typeObj.count === 1) {
+      [...new Set([...ax, ...hm])].sort((a, b) => a - b).forEach(n => add([n]));
+      return list;
+    }
+
+    if (typeObj.count === 2) {
+      for (const a of ax) {
+        for (const h of hm) {
+          add([a, h]);
+          if (typeObj.ordered) add([h, a]);
+        }
+      }
+      return list;
+    }
+
+    if (ax.length === 1) {
+      const axis = ax[0];
+      for (const [h1, h2] of combinations(hm, 2)) {
+        const base = [axis, h1, h2];
+        if (typeObj.ordered) {
+          permutations(base, 3).forEach(add);
+        } else {
+          add(base);
+        }
+      }
+    } else if (ax.length >= 2) {
+      for (const [a1, a2] of combinations(ax, 2)) {
+        for (const h of hm) {
+          const base = [a1, a2, h];
+          if (typeObj.ordered) {
+            permutations(base, 3).forEach(add);
+          } else {
+            add(base);
+          }
+        }
+      }
+    }
+
+    return list;
+  }
+
+  function getRowDefinitions() {
+    const t = BET_TYPES.find(x => x.id === state.type);
+    const m = state.method;
+
+    if (m === "box") return [{ idx: 0, title: "ボックス対象馬", sub: `${t.count}頭以上選択` }];
+
+    if (m === "axis_himo") {
+      if (t.count === 1) {
+        return [{ idx: 0, title: "軸馬・対象馬", sub: "選択した番号が買い目" }];
+      }
+      return [
+        { idx: 0, title: "軸馬（◎）", sub: "軸にする番号" },
+        { idx: 1, title: "紐馬（△・相手）", sub: "流す相手番号" }
+      ];
+    }
+
+    if (m === "exacta_1st") return [
+      { idx: 0, title: "軸馬（1着固定）", sub: "1着に来る馬" },
+      { idx: 1, title: "紐馬（2着相手）", sub: "2着に来る馬" }
+    ];
+    if (m === "exacta_2nd") return [
+      { idx: 0, title: "紐馬（1着相手）", sub: "1着に来る馬" },
+      { idx: 1, title: "軸馬（2着固定）", sub: "2着に来る馬" }
+    ];
+    if (m === "exacta_multi") return [
+      { idx: 0, title: "軸馬（マルチ）", sub: "1着・2着表裏" },
+      { idx: 1, title: "紐馬（相手）", sub: "相手番号" }
+    ];
+
+    if (m === "trio_1axis") return [
+      { idx: 0, title: "軸1頭（◎）", sub: "軸にする番号" },
+      { idx: 1, title: "紐馬（△・相手）", sub: "2頭以上選択" }
+    ];
+    if (m === "trio_2axis") return [
+      { idx: 0, title: "軸2頭（◎○）", sub: "2頭以上選択" },
+      { idx: 1, title: "紐馬（△・相手）", sub: "1頭以上選択" }
+    ];
+
+    if (m === "tri_1st") return [
+      { idx: 0, title: "軸馬（1着固定）", sub: "1着馬" },
+      { idx: 1, title: "紐馬（2・3着）", sub: "2頭以上選択" }
+    ];
+    if (m === "tri_2nd") return [
+      { idx: 0, title: "軸馬（2着固定）", sub: "2着馬" },
+      { idx: 1, title: "紐馬（1・3着）", sub: "2頭以上選択" }
+    ];
+    if (m === "tri_3rd") return [
+      { idx: 0, title: "軸馬（3着固定）", sub: "3着馬" },
+      { idx: 1, title: "紐馬（1・2着）", sub: "2頭以上選択" }
+    ];
+    if (m === "tri_12") return [
+      { idx: 0, title: "1着固定", sub: "1着馬" },
+      { idx: 1, title: "2着固定", sub: "2着馬" },
+      { idx: 2, title: "紐馬（3着相手）", sub: "3着に来る馬" }
+    ];
+    if (m === "tri_13") return [
+      { idx: 0, title: "1着固定", sub: "1着馬" },
+      { idx: 1, title: "紐馬（2着相手）", sub: "2着に来る馬" },
+      { idx: 2, title: "3着固定", sub: "3着馬" }
+    ];
+    if (m === "tri_23") return [
+      { idx: 0, title: "紐馬（1着相手）", sub: "1着に来る馬" },
+      { idx: 1, title: "2着固定", sub: "2着馬" },
+      { idx: 2, title: "3着固定", sub: "3着馬" }
+    ];
+    if (m === "tri_multi1") return [
+      { idx: 0, title: "軸1頭（マルチ）", sub: "1〜3着どこでも" },
+      { idx: 1, title: "紐馬（相手）", sub: "2頭以上選択" }
+    ];
+    if (m === "tri_multi2") return [
+      { idx: 0, title: "軸2頭（マルチ）", sub: "2頭選択（複数組可）" },
+      { idx: 1, title: "紐馬（相手）", sub: "1頭以上選択" }
+    ];
+
+    const labels = t.ordered ? ["1着", "2着", "3着"] : ["1頭目", "2頭目", "3頭目"];
+    return Array.from({ length: t.count }, (_, i) => ({
+      idx: i, title: labels[i], sub: "複数選択可"
+    }));
+  }
+
+  function generateTickets() {
+    const t = BET_TYPES.find(x => x.id === state.type);
+    const m = state.method;
+    const seen = new Set();
+    const tickets = [];
+
+    const add = (arr) => {
+      if (!t.allowSame && new Set(arr).size !== t.count) return;
+      const key = t.ordered ? arr.join("→") : [...arr].sort((a, b) => a - b).join("-");
+      if (!seen.has(key)) {
+        seen.add(key);
+        tickets.push(key);
+      }
+    };
+
+    const r0 = [...state.rows[0]].sort((a, b) => a - b);
+    const r1 = [...state.rows[1]].sort((a, b) => a - b);
+    const r2 = [...state.rows[2]].sort((a, b) => a - b);
+
+    if (m === "axis_himo") {
+      return generateAxisHimoByType(t, state.rows[0], state.rows[1]);
+    } else if (m === "box") {
+      if (t.allowSame) {
+        for (let i = 0; i < r0.length; i++)
+          for (let j = i; j < r0.length; j++) add([r0[i], r0[j]]);
+      } else {
+        const list = t.ordered ? permutations(r0, t.count) : combinations(r0, t.count);
+        list.forEach(add);
+      }
+    } else if (m === "exacta_1st" || m === "exacta_2nd") {
+      for (const a of r0) for (const b of r1) add([a, b]);
+    } else if (m === "exacta_multi") {
+      for (const a of r0) for (const b of r1) {
+        add([a, b]);
+        add([b, a]);
+      }
+    } else if (m === "trio_1axis") {
+      for (const a of r0) for (const [b, c] of combinations(r1, 2)) add([a, b, c]);
+    } else if (m === "trio_2axis") {
+      for (const [a, b] of combinations(r0, 2)) for (const c of r1) add([a, b, c]);
+    } else if (m === "tri_1st") {
+      for (const a of r0) for (const [b, c] of permutations(r1, 2)) add([a, b, c]);
+    } else if (m === "tri_2nd") {
+      for (const b of r0) for (const [a, c] of permutations(r1, 2)) add([a, b, c]);
+    } else if (m === "tri_3rd") {
+      for (const c of r0) for (const [a, b] of permutations(r1, 2)) add([a, b, c]);
+    } else if (m === "tri_12" || m === "tri_13" || m === "tri_23" || m === "formation") {
+      if (t.count === 2) {
+        for (const a of r0) for (const b of r1) add([a, b]);
+      } else if (t.count === 3) {
+        for (const a of r0) for (const b of r1) for (const c of r2) add([a, b, c]);
+      }
+    } else if (m === "tri_multi1") {
+      for (const a of r0) {
+        for (const [b, c] of combinations(r1, 2)) {
+          permutations([a, b, c], 3).forEach(add);
+        }
+      }
+    } else if (m === "tri_multi2") {
+      for (const [a, b] of combinations(r0, 2)) {
+        for (const c of r1) {
+          permutations([a, b, c], 3).forEach(add);
+        }
+      }
+    }
+
+    return tickets;
+  }
+
+  function calculateAllocations(tickets) {
+    const n = tickets.length;
+    if (n === 0) return { rows: [], total: 0, syntheticOdds: null };
+
+    if (state.allocMode === "flat") {
+      const unit = Math.max(100, Math.floor((Number(state.unitPrice) || 100) / 100) * 100);
+      const rows = tickets.map(key => {
+        const amt = state.customAmounts[key] ?? unit;
+        return { key, amount: amt, odds: null, payout: null };
+      });
+      const total = rows.reduce((s, r) => s + r.amount, 0);
+      return { rows, total, syntheticOdds: null };
+    }
+
+    if (state.allocMode === "budget") {
+      const budget = Math.max(n * 100, Math.floor((Number(state.totalBudget) || 100) / 100) * 100);
+      const baseUnit = Math.floor(budget / n / 100) * 100;
+      let remainderUnits = Math.floor((budget - baseUnit * n) / 100);
+
+      const rows = tickets.map((key, idx) => {
+        const extra = idx < remainderUnits ? 100 : 0;
+        return { key, amount: baseUnit + extra, odds: null, payout: null };
+      });
+      const total = rows.reduce((s, r) => s + r.amount, 0);
+      return { rows, total, syntheticOdds: null };
+    }
+
+    const budget = Math.max(n * 100, Math.floor((Number(state.totalBudget) || 1000) / 100) * 100);
+    const oddsList = tickets.map(key => Math.max(1.0, Number(state.customOdds[key]) || 10.0));
+    const invSum = oddsList.reduce((s, o) => s + 1 / o, 0);
+    const syntheticOdds = 1 / invSum;
+
+    let rawUnits = oddsList.map(o => Math.max(1, Math.round((budget * (1 / o) / invSum) / 100)));
+    let currentUnits = rawUnits.reduce((a, b) => a + b, 0);
+    const targetUnits = Math.floor(budget / 100);
+
+    while (currentUnits < targetUnits) {
+      let minIdx = 0, minPay = Infinity;
+      rawUnits.forEach((u, i) => {
+        const pay = u * 100 * oddsList[i];
+        if (pay < minPay) { minPay = pay; minIdx = i; }
+      });
+      rawUnits[minIdx]++;
+      currentUnits++;
+    }
+    while (currentUnits > targetUnits) {
+      let maxIdx = -1, maxPay = -1;
+      rawUnits.forEach((u, i) => {
+        if (u > 1) {
+          const pay = u * 100 * oddsList[i];
+          if (pay > maxPay) { maxPay = pay; maxIdx = i; }
+        }
+      });
+      if (maxIdx === -1) break;
+      rawUnits[maxIdx]--;
+      currentUnits--;
+    }
+
+    const rows = tickets.map((key, i) => {
+      const amount = rawUnits[i] * 100;
+      const odds = oddsList[i];
+      return { key, amount, odds, payout: Math.round(amount * odds) };
+    });
+    const total = rows.reduce((s, r) => s + r.amount, 0);
+    return { rows, total, syntheticOdds };
+  }
+
+  function renderSheet() {
+    const tWrap = document.getElementById("typeSelector");
+    tWrap.innerHTML = BET_TYPES.map(t => `
+      <button class="oval-btn ${state.type === t.id ? "active" : ""}" onclick="selectType('${t.id}')">${t.label}</button>
+    `).join("");
+
+    const methods = getAvailableMethods(state.type);
+    if (!methods.some(m => m.id === state.method)) {
+      state.method = methods[0].id;
+    }
+
+    const mWrap = document.getElementById("methodSelector");
+    mWrap.innerHTML = methods.map(m => `
+      <button class="oval-btn ${state.method === m.id ? "active" : ""}" onclick="selectMethod('${m.id}')">${m.label}</button>
+    `).join("");
+
+    const activeMethodObj = methods.find(m => m.id === state.method);
+    const sheetCard = document.getElementById("sheetCard");
+    sheetCard.className = "sheet " + (activeMethodObj ? activeMethodObj.theme : "");
+
+    const t = BET_TYPES.find(x => x.id === state.type);
+    const rowDefs = getRowDefinitions();
+    const rowsContainer = document.getElementById("markRowsContainer");
+
+    rowsContainer.innerHTML = rowDefs.map(r => {
+      let ovals = "";
+      for (let num = 1; num <= t.max; num++) {
+        const isActive = state.rows[r.idx].has(num) ? "active" : "";
+        ovals += `<div class="num-oval ${isActive}" onclick="toggleMark(${r.idx}, ${num})">${num}</div>`;
+      }
+      return `
+        <div class="mark-line">
+          <div class="line-meta">
+            <div class="line-title">${r.title}</div>
+            <div class="line-sub">${r.sub}</div>
+            <button class="line-clear" onclick="clearRow(${r.idx})">行クリア</button>
+          </div>
+          <div class="numbers-belt">${ovals}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderAxisHimoPanel(tickets) {
+    const r0 = [...state.rows[0]].sort((a, b) => a - b);
+    const r1 = [...state.rows[1]].sort((a, b) => a - b);
+
+    document.getElementById("axisSummary").textContent = r0.length ? r0.join("番, ") + "番" : "未選択";
+    document.getElementById("himoSummary").textContent = r1.length ? r1.join("番, ") + "番" : "未選択";
+    document.getElementById("comboCountLabel").textContent = tickets.length.toLocaleString();
+
+    const chipsArea = document.getElementById("comboChipsArea");
+    if (tickets.length === 0) {
+      chipsArea.innerHTML = `<span style="color:#94a3b8; font-size:0.78rem;">軸馬と紐馬をマークすると、ここに具体的な組合せがすべて表示されます。</span>`;
+    } else {
+      chipsArea.innerHTML = tickets.map(k => `<span class="combo-chip">${k}</span>`).join("");
+    }
+
+    const allGrid = document.getElementById("allTypesComboGrid");
+    allGrid.innerHTML = BET_TYPES.map(t => {
+      const combos = generateAxisHimoByType(t, state.rows[0], state.rows[1]);
+      return `
+        <div class="type-combo-card">
+          <div class="type-combo-head">
+            <span>${t.label}</span>
+            <span style="color:#4ade80;">${combos.length}点</span>
+          </div>
+          <div class="type-combo-body">
+            ${combos.length ? combos.join(" / ") : "<span style='color:#64748b;'>条件未達または未選択</span>"}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function showCopyNotice(msg) {
+    const status = document.getElementById("copyStatus");
+    status.textContent = msg;
+    setTimeout(() => { status.textContent = ""; }, 1800);
+  }
+
+  function copyCombinations() {
+    const tickets = generateTickets();
+    if (tickets.length === 0) return;
+    navigator.clipboard?.writeText(tickets.join(" / ")).then(() => {
+      showCopyNotice("コピー完了");
+    });
+  }
+
+  function copyAllTypesCombinations() {
+    const lines = BET_TYPES.map(t => {
+      const combos = generateAxisHimoByType(t, state.rows[0], state.rows[1]);
+      return `【${t.label}（${combos.length}点）】${combos.length ? combos.join(" / ") : "なし"}`;
+    });
+    navigator.clipboard?.writeText(lines.join("\n")).then(() => {
+      showCopyNotice("全8券種コピー完了");
+    });
+  }
+
+  function renderAllocControls() {
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.alloc === state.allocMode);
+    });
+
+    const area = document.getElementById("allocInputArea");
+    if (state.allocMode === "flat") {
+      area.innerHTML = `
+        <span style="font-size:0.8rem;">1点:</span>
+        <button class="tab-btn" onclick="setFlatUnit(100)">100円</button>
+        <button class="tab-btn" onclick="setFlatUnit(200)">200円</button>
+        <button class="tab-btn" onclick="setFlatUnit(500)">500円</button>
+        <button class="tab-btn" onclick="setFlatUnit(1000)">1,000円</button>
+        <input type="number" step="100" min="100" value="${state.unitPrice}" onchange="setFlatUnit(this.value)" /> 円
+      `;
+    } else {
+      area.innerHTML = `
+        <span style="font-size:0.8rem;">目標予算:</span>
+        <button class="tab-btn" onclick="setBudget(1000)">1,000円</button>
+        <button class="tab-btn" onclick="setBudget(3000)">3,000円</button>
+        <button class="tab-btn" onclick="setBudget(5000)">5,000円</button>
+        <button class="tab-btn" onclick="setBudget(10000)">10,000円</button>
+        <input type="number" step="100" min="100" value="${state.totalBudget}" onchange="setBudget(this.value)" /> 円
+      `;
+    }
+  }
+
+  function renderTicketsAndTotals() {
+    const tickets = generateTickets();
+    renderAxisHimoPanel(tickets);
+
+    const { rows, total, syntheticOdds } = calculateAllocations(tickets);
+    const curPoints = rows.length;
+
+    const listPoints = state.cart.reduce((s, item) => s + item.points, 0);
+    const listAmount = state.cart.reduce((s, item) => s + item.totalAmount, 0);
+    const grandPoints = curPoints + listPoints;
+    const grandAmount = total + listAmount;
+
+    document.getElementById("curPoints").textContent = curPoints.toLocaleString();
+    document.getElementById("curAmount").textContent = total.toLocaleString();
+
+    document.getElementById("cartCount").textContent = state.cart.length;
+    document.getElementById("listPoints").textContent = listPoints.toLocaleString();
+    document.getElementById("listAmount").textContent = listAmount.toLocaleString();
+
+    document.getElementById("grandPoints").textContent = grandPoints.toLocaleString();
+    document.getElementById("grandAmount").textContent = grandAmount.toLocaleString();
+
+    document.getElementById("bannerSheets").textContent = state.cart.length;
+    document.getElementById("bannerPoints").textContent = listPoints.toLocaleString();
+    document.getElementById("bannerAmount").textContent = listAmount.toLocaleString();
+
+    const isOddsMode = state.allocMode === "odds";
+    document.getElementById("oddsColHeader").style.display = isOddsMode ? "" : "none";
+    document.getElementById("payoutColHeader").style.display = isOddsMode ? "" : "none";
+    document.getElementById("syntheticOddsInfo").textContent =
+      isOddsMode && syntheticOdds ? `合成オッズ: ${syntheticOdds.toFixed(2)}倍` : "合成オッズ: オッズ均等モードで表示";
+
+    const tbody = document.getElementById("ticketsTableBody");
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8; text-align:center; padding:16px;">マークを選択すると買い目が生成されます</td></tr>`;
+    } else {
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.key}</strong></td>
+          ${isOddsMode ? `<td class="num-col"><input type="number" step="0.1" min="1.0" style="width:72px;padding:3px 5px;" value="${r.odds}" onchange="updateTicketOdds('${r.key}', this.value)" /></td>` : ""}
+          <td class="num-col">
+            ${state.allocMode === "flat"
+              ? `<input type="number" step="100" min="100" style="width:86px;padding:3px 5px;" value="${r.amount}" onchange="updateTicketAmount('${r.key}', this.value)" />`
+              : `${r.amount.toLocaleString()} 円`}
+          </td>
+          ${isOddsMode ? `<td class="num-col" style="color:#4ade80;">${r.payout.toLocaleString()} 円</td>` : ""}
+        </tr>
+      `).join("");
+    }
+  }
+
+  function renderCart() {
+    const cartEl = document.getElementById("cartList");
+    if (state.cart.length === 0) {
+      cartEl.innerHTML = `<div style="color:#94a3b8; font-size:0.82rem;">「＋ 投票リストに追加」を押すと、ここに複数シートが合算されます。</div>`;
+      return;
+    }
+    cartEl.innerHTML = state.cart.map((item, idx) => `
+      <div class="cart-item">
+        <div>
+          <div class="cart-meta">
+            <span class="badge">${item.typeLabel}</span>
+            <span class="badge">${item.methodLabel}</span>
+            <strong style="margin-left:6px;">${item.points.toLocaleString()}点 / ${item.totalAmount.toLocaleString()}円</strong>
+          </div>
+          <div class="cart-tickets">${item.summaryText}</div>
+        </div>
+        <button class="btn btn-danger" style="padding:4px 8px;font-size:0.75rem;" onclick="removeCartItem(${idx})">削除</button>
+      </div>
+    `).join("");
+  }
+
+  function selectType(typeId) {
+    state.type = typeId;
+    const t = BET_TYPES.find(x => x.id === typeId);
+    state.rows.forEach(set => {
+      for (const n of set) if (n > t.max) set.delete(n);
+    });
+    const available = getAvailableMethods(typeId);
+    if (!available.some(m => m.id === state.method)) {
+      state.method = available[0].id;
+    }
+    state.customAmounts = {};
+    refreshAll();
+  }
+
+  function selectMethod(methodId) {
+    state.method = methodId;
+    state.customAmounts = {};
+    refreshAll();
+  }
+
+  function toggleMark(rowIdx, num) {
+    const set = state.rows[rowIdx];
+    set.has(num) ? set.delete(num) : set.add(num);
+    refreshAll();
+  }
+
+  function clearRow(rowIdx) {
+    state.rows[rowIdx].clear();
+    refreshAll();
+  }
+
+  function clearSheetMarks() {
+    state.rows.forEach(s => s.clear());
+    state.customAmounts = {};
+    state.customOdds = {};
+    refreshAll();
+  }
+
+  function setAllocMode(mode) {
+    state.allocMode = mode;
+    refreshAll();
+  }
+
+  function setFlatUnit(val) {
+    state.unitPrice = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100);
+    state.customAmounts = {};
+    refreshAll();
+  }
+
+  function setBudget(val) {
+    state.totalBudget = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100);
+    refreshAll();
+  }
+
+  function updateTicketAmount(key, val) {
+    state.customAmounts[key] = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100);
+    renderTicketsAndTotals();
+  }
+
+  function updateTicketOdds(key, val) {
+    state.customOdds[key] = Math.max(1.0, Number(val) || 1.0);
+    renderTicketsAndTotals();
+  }
+
+  function addToCart() {
+    const tickets = generateTickets();
+    if (tickets.length === 0) return;
+
+    const { rows, total } = calculateAllocations(tickets);
+    const t = BET_TYPES.find(x => x.id === state.type);
+    const m = getAvailableMethods(state.type).find(x => x.id === state.method);
+
+    const previewList = rows.slice(0, 12).map(r => `${r.key}(${r.amount}円)`).join(", ");
+    const summaryText = rows.length > 12 ? `${previewList} ...ほか${rows.length - 12}点` : previewList;
+
+    state.cart.push({
+      typeId: t.id,
+      typeLabel: t.label,
+      methodLabel: m.label,
+      points: rows.length,
+      totalAmount: total,
+      details: rows,
+      summaryText
+    });
+
+    clearSheetMarks();
+    renderCart();
+    renderTicketsAndTotals();
+  }
+
+  function removeCartItem(idx) {
+    state.cart.splice(idx, 1);
+    renderCart();
+    renderTicketsAndTotals();
+  }
+
+  function clearCart() {
+    state.cart = [];
+    renderCart();
+    renderTicketsAndTotals();
+  }
+
+  function exportCartJson() {
+    const blob = new Blob([JSON.stringify(state.cart, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `keiba_tickets_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importCartJson(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (Array.isArray(parsed)) {
+          state.cart = parsed;
+          renderCart();
+          renderTicketsAndTotals();
+        }
+      } catch (err) {
+        alert("JSONファイルの読み込みに失敗しました。");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  }
+
+  function refreshAll() {
+    renderSheet();
+    renderAllocControls();
+    renderTicketsAndTotals();
+  }
+
+  refreshAll();
+</script>
+</body>
+</html>
