@@ -335,7 +335,7 @@
       <div class="sheet-sec-title">2. 買い方・軸紐ながし方式</div>
       <div class="mark-row-flex" id="methodSelector"></div>
 
-      <div class="sheet-sec-title">3. 馬番・枠番マーク欄（軸馬・紐馬／着順・列）</div>
+      <div class="sheet-sec-title">3. 馬番・枠番マーク欄（上から1着・2着・3着順）</div>
       <div class="mark-grid-table" id="markRowsContainer"></div>
 
       <div id="overlapNoticeSheet" class="overlap-notice-sheet"></div>
@@ -596,6 +596,7 @@
     return list;
   }
 
+  // 入力ミス防止のため、できるだけ上から 1着 → 2着 → 3着 順になるよう統一
   function getRowDefinitions() {
     const t = BET_TYPES.find(x => x.id === state.type);
     const m = state.method;
@@ -615,8 +616,8 @@
       { idx: 1, title: "2着紐馬", sub: "2着に来る馬" }
     ];
     if (m === "exacta_2nd") return [
-      { idx: 0, title: "2着固定馬", sub: "2着に来る馬" },
-      { idx: 1, title: "1着紐馬", sub: "1着に来る馬" }
+      { idx: 0, title: "1着紐馬", sub: "1着に来る馬" },
+      { idx: 1, title: "2着固定馬", sub: "2着に来る馬" }
     ];
     if (m === "exacta_multi") return [
       { idx: 0, title: "軸馬（マルチ）", sub: "1着・2着表裏" },
@@ -637,12 +638,12 @@
       { idx: 1, title: "2・3着紐馬", sub: "2頭以上選択" }
     ];
     if (m === "tri_2nd") return [
-      { idx: 0, title: "2着固定馬", sub: "2着馬" },
-      { idx: 1, title: "1・3着紐馬", sub: "2頭以上選択" }
+      { idx: 0, title: "1・3着紐馬", sub: "2頭以上選択" },
+      { idx: 1, title: "2着固定馬", sub: "2着馬" }
     ];
     if (m === "tri_3rd") return [
-      { idx: 0, title: "3着固定馬", sub: "3着馬" },
-      { idx: 1, title: "1・2着紐馬", sub: "2頭以上選択" }
+      { idx: 0, title: "1・2着紐馬", sub: "2頭以上選択" },
+      { idx: 1, title: "3着固定馬", sub: "3着馬" }
     ];
     if (m === "tri_12") return [
       { idx: 0, title: "1着固定馬", sub: "1着馬" },
@@ -651,13 +652,13 @@
     ];
     if (m === "tri_13") return [
       { idx: 0, title: "1着固定馬", sub: "1着馬" },
-      { idx: 1, title: "3着固定馬", sub: "3着馬" },
-      { idx: 2, title: "2着紐馬", sub: "2着に来る馬" }
+      { idx: 1, title: "2着紐馬", sub: "2着に来る馬" },
+      { idx: 2, title: "3着固定馬", sub: "3着馬" }
     ];
     if (m === "tri_23") return [
-      { idx: 0, title: "2着固定馬", sub: "2着馬" },
-      { idx: 1, title: "3着固定馬", sub: "3着馬" },
-      { idx: 2, title: "1着紐馬", sub: "1着に来る馬" }
+      { idx: 0, title: "1着紐馬", sub: "1着に来る馬" },
+      { idx: 1, title: "2着固定馬", sub: "2着馬" },
+      { idx: 2, title: "3着固定馬", sub: "3着馬" }
     ];
     if (m === "tri_multi1") return [
       { idx: 0, title: "軸1頭（マルチ）", sub: "1〜3着どこでも" },
@@ -728,9 +729,11 @@
         list.forEach(add);
       }
     } else if (m === "exacta_1st") {
+      // r0=1着固定, r1=2着紐
       for (const a of r0) for (const b of r1) add([a, b]);
     } else if (m === "exacta_2nd") {
-      for (const b of r0) for (const a of r1) add([a, b]);
+      // r0=1着紐, r1=2着固定
+      for (const a of r0) for (const b of r1) add([a, b]);
     } else if (m === "exacta_multi") {
       for (const a of r0) for (const b of r1) { add([a, b]); add([b, a]); }
     } else if (m === "trio_1axis") {
@@ -738,17 +741,23 @@
     } else if (m === "trio_2axis") {
       for (const [a, b] of combinations(r0, 2)) for (const c of r1) add([a, b, c]);
     } else if (m === "tri_1st") {
+      // r0=1着固定, r1=2・3着紐
       for (const a of r0) for (const [b, c] of permutations(r1, 2)) add([a, b, c]);
     } else if (m === "tri_2nd") {
-      for (const b of r0) for (const [a, c] of permutations(r1, 2)) add([a, b, c]);
+      // r0=1・3着紐, r1=2着固定
+      for (const b of r1) for (const [a, c] of permutations(r0, 2)) add([a, b, c]);
     } else if (m === "tri_3rd") {
-      for (const c of r0) for (const [a, b] of permutations(r1, 2)) add([a, b, c]);
+      // r0=1・2着紐, r1=3着固定
+      for (const c of r1) for (const [a, b] of permutations(r0, 2)) add([a, b, c]);
     } else if (m === "tri_12") {
+      // r0=1着固定, r1=2着固定, r2=3着紐
       for (const a of r0) for (const b of r1) for (const c of r2) add([a, b, c]);
     } else if (m === "tri_13") {
-      for (const a of r0) for (const c of r1) for (const b of r2) add([a, b, c]);
+      // r0=1着固定, r1=2着紐, r2=3着固定
+      for (const a of r0) for (const b of r1) for (const c of r2) add([a, b, c]);
     } else if (m === "tri_23") {
-      for (const b of r0) for (const c of r1) for (const a of r2) add([a, b, c]);
+      // r0=1着紐, r1=2着固定, r2=3着固定
+      for (const a of r0) for (const b of r1) for (const c of r2) add([a, b, c]);
     } else if (m === "formation") {
       if (t.count === 2) {
         for (const a of r0) for (const b of r1) add([a, b]);
@@ -909,6 +918,12 @@
     panelEl.textContent = `注意: ${combined}`;
   }
 
+  function getFixedRowIndexForOverlapClear() {
+    if (state.method === "exacta_2nd") return 1;
+    if (state.method === "tri_2nd" || state.method === "tri_3rd") return 1;
+    return 0;
+  }
+
   function clearOverlapFromSecondaryRows() {
     const t = BET_TYPES.find(x => x.id === state.type);
     if (!t || t.allowSame) return;
@@ -916,13 +931,15 @@
     const rowDefs = getRowDefinitions();
     if (rowDefs.length < 2) return;
 
-    const primarySet = state.rows[rowDefs[0].idx];
+    const fixedIdx = getFixedRowIndexForOverlapClear();
+    const primarySet = state.rows[fixedIdx];
     const snapshotRows = state.rows.map(s => new Set(s));
     const snapshotAmounts = { ...state.customAmounts };
     const removedNums = new Set();
 
-    for (let i = 1; i < rowDefs.length; i++) {
-      const targetSet = state.rows[rowDefs[i].idx];
+    for (const r of rowDefs) {
+      if (r.idx === fixedIdx) continue;
+      const targetSet = state.rows[r.idx];
       for (const num of primarySet) {
         if (targetSet.delete(num)) removedNums.add(num);
       }
