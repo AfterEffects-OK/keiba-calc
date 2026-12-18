@@ -63,6 +63,10 @@
       background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1;
     }
     .btn-sheet-clear:hover { background: #cbd5e1; }
+    .btn-sheet-overlap-clear {
+      background: #fef08a; color: #7f1d1d; border: 1px solid #f59e0b;
+    }
+    .btn-sheet-overlap-clear:hover { background: #fde047; }
     .btn-sheet-add {
       background: #15803d; color: #fff; box-shadow: 0 2px 6px rgba(21,128,61,0.3);
     }
@@ -77,9 +81,7 @@
       margin-bottom: 14px;
     }
     @media (max-width: 960px) {
-      .main-two-col {
-        grid-template-columns: 1fr;
-      }
+      .main-two-col { grid-template-columns: 1fr; }
     }
 
     /* マークシート本体 */
@@ -120,7 +122,7 @@
     .mark-grid-table { display: flex; flex-direction: column; gap: 8px; }
     .mark-line {
       background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px;
-      display: grid; grid-template-columns: 115px 1fr; gap: 8px; align-items: center;
+      display: grid; grid-template-columns: 125px 1fr; gap: 8px; align-items: center;
     }
     @media (max-width: 560px) {
       .mark-line { grid-template-columns: 1fr; }
@@ -147,34 +149,53 @@
     .num-oval.active {
       background: var(--mark-fill); color: #fff; border-color: var(--mark-fill);
     }
-
-    /* マークシート内下部アクションバー */
-    .sheet-footer {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed #cbd5e1;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .num-oval.overlap {
+      background: #fef08a; color: #7f1d1d; border-color: #dc2626;
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+    .num-oval.active.overlap {
+      background: #7f1d1d; color: #fef08a; border-color: #f59e0b;
+      box-shadow: 0 0 0 2px #ef4444;
     }
 
-    /* パネル共通 */
+    .overlap-notice-sheet {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+    .overlap-notice-panel {
+      display: none;
+      margin-bottom: 8px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #2a1f08;
+      border: 1px solid #d97706;
+      color: #fde68a;
+      font-size: 0.76rem;
+    }
+
+    .sheet-footer {
+      margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;
+      display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
     .panel {
       background: var(--panel); border: 1px solid var(--panel-border);
       border-radius: 10px; padding: 12px; margin-bottom: 14px;
     }
-    .main-two-col .panel {
-      margin-bottom: 0;
-    }
+    .main-two-col .panel { margin-bottom: 0; }
     .panel-header {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
       gap: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px;
     }
     .panel-title { font-size: 0.9rem; font-weight: bold; color: #f8fafc; }
 
-    /* 軸馬・紐馬 組合せカード */
     .axis-himo-box {
       background: #12171e; border: 1px solid #2b3544; border-radius: 8px; padding: 10px;
     }
@@ -192,8 +213,6 @@
       background: #1e293b; color: #f8fafc; border: 1px solid #334155;
       border-radius: 4px; padding: 2px 6px; font-size: 0.76rem; font-family: monospace;
     }
-
-    /* 全券種組合せ一覧 */
     .all-types-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 7px;
       max-height: 360px; overflow-y: auto; padding-right: 2px;
@@ -209,8 +228,6 @@
       font-size: 0.73rem; font-family: monospace; color: #cbd5e1;
       max-height: 64px; overflow-y: auto; word-break: break-all;
     }
-
-    /* 資金配分・買い目テーブル */
     .alloc-controls {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
     }
@@ -232,8 +249,6 @@
       display: inline-block; padding: 2px 6px; border-radius: 4px;
       font-size: 0.72rem; font-weight: bold; background: #334155; color: #e2e8f0;
     }
-
-    /* 投票リスト */
     .cart-summary-banner {
       background: #12171e; border: 1px solid #2c343e; border-radius: 8px;
       padding: 8px 12px; margin-bottom: 10px;
@@ -247,12 +262,54 @@
     }
     .cart-meta { font-size: 0.82rem; }
     .cart-tickets { font-size: 0.74rem; color: #94a3b8; margin-top: 3px; word-break: break-all; }
+
+    /* トースト通知（Undoボタン対応） */
+    .toast-notice {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #4ade80;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast-notice.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .toast-undo-btn {
+      appearance: none;
+      border: 1px solid #4ade80;
+      background: #0f2417;
+      color: #86efac;
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .toast-undo-btn:hover {
+      background: #15803d;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
 <div class="container">
 
-  <!-- 上部ステータス＆合算バー -->
   <div class="top-bar">
     <div class="stats-group">
       <div class="stat-box">
@@ -270,9 +327,7 @@
     </div>
   </div>
 
-  <!-- 2列レイアウト：左（マークシート） / 右（軸馬・紐馬 組合せ一覧） -->
   <div class="main-two-col">
-    <!-- 左列：マークシート本体 -->
     <div id="sheetCard" class="sheet">
       <div class="sheet-sec-title">1. 式別（全8券種）</div>
       <div class="mark-row-flex" id="typeSelector"></div>
@@ -283,14 +338,15 @@
       <div class="sheet-sec-title">3. 馬番・枠番マーク欄（軸馬・紐馬／着順・列）</div>
       <div class="mark-grid-table" id="markRowsContainer"></div>
 
-      <!-- マークシート内アクションボタン -->
+      <div id="overlapNoticeSheet" class="overlap-notice-sheet"></div>
+
       <div class="sheet-footer">
+        <button id="btnClearOverlap" class="btn btn-sheet-overlap-clear" style="display:none;" onclick="clearOverlapFromSecondaryRows()">重複を紐馬側から解除</button>
         <button class="btn btn-sheet-clear" onclick="clearSheetMarks()">マーク全消去</button>
         <button class="btn btn-sheet-add" onclick="addToCart()">＋ 投票リストに追加</button>
       </div>
     </div>
 
-    <!-- 右列：軸馬・紐馬 組合せ表示パネル（全券種対応） -->
     <div class="panel">
       <div class="panel-header">
         <div class="panel-title">軸馬・紐馬 組合せ一覧（選択券種: <span id="comboCountLabel">0</span>点）</div>
@@ -302,22 +358,23 @@
       </div>
       <div class="axis-himo-box">
         <div class="axis-himo-status">
-          <div><span class="tag-axis">軸馬（1行目）:</span> <span id="axisSummary">未選択</span></div>
-          <div><span class="tag-himo">紐馬・相手（2行目）:</span> <span id="himoSummary">未選択</span></div>
+          <div><span class="tag-axis">1行目:</span> <span id="axisSummary">未選択</span></div>
+          <div><span class="tag-himo">2行目:</span> <span id="himoSummary">未選択</span></div>
         </div>
+
+        <div id="overlapNoticePanel" class="overlap-notice-panel"></div>
 
         <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:4px;">■ 現在の買い目（全件表示）</div>
         <div class="combo-chips-wrap" id="comboChipsArea">
-          <span style="color:#94a3b8; font-size:0.78rem;">軸馬と紐馬をマークすると、ここに具体的な組合せがすべて表示されます。</span>
+          <span style="color:#94a3b8; font-size:0.78rem;">マークすると、ここに具体的な組合せがすべて表示されます。</span>
         </div>
 
-        <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:6px;">■ 全8券種 軸馬・紐馬 組合せ早見（軸馬・紐馬選択ベース）</div>
+        <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:6px;">■ 全8券種 軸馬・紐馬 組合せ早見（1・2行目ベース）</div>
         <div class="all-types-grid" id="allTypesComboGrid"></div>
       </div>
     </div>
   </div>
 
-  <!-- 資金配分＆買い目パネル -->
   <div class="panel">
     <div class="panel-header">
       <div class="panel-title">4. 資金配分＆買い目プレビュー</div>
@@ -328,7 +385,6 @@
       <button class="tab-btn active" data-alloc="flat" onclick="setAllocMode('flat')">一律金額</button>
       <button class="tab-btn" data-alloc="budget" onclick="setAllocMode('budget')">予算均等配分</button>
       <button class="tab-btn" data-alloc="odds" onclick="setAllocMode('odds')">オッズ均等払戻</button>
-
       <div id="allocInputArea" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"></div>
     </div>
 
@@ -349,7 +405,6 @@
     </div>
   </div>
 
-  <!-- 複数シート合算リスト -->
   <div class="panel">
     <div class="panel-header">
       <div class="panel-title">5. 投票リスト（複数シート合算）</div>
@@ -370,6 +425,11 @@
     </div>
   </div>
 
+</div>
+
+<div id="toastNotice" class="toast-notice" role="status" aria-live="polite">
+  <span id="toastMessage"></span>
+  <button id="toastUndoBtn" class="toast-undo-btn" type="button" style="display:none;" onclick="undoClearOverlap()">元に戻す</button>
 </div>
 
 <script>
@@ -397,9 +457,9 @@
     }
     if (typeId === "exacta") {
       return [
-        { id: "exacta_1st", label: "軸馬(1着)→紐馬ながし", theme: "theme-nagashi" },
+        { id: "exacta_1st", label: "1着固定ながし", theme: "theme-nagashi" },
+        { id: "exacta_2nd", label: "2着固定ながし", theme: "theme-nagashi" },
         { id: "exacta_multi", label: "軸馬・紐馬マルチ", theme: "theme-multi" },
-        { id: "exacta_2nd", label: "紐馬(1着)→軸馬(2着)", theme: "theme-nagashi" },
         { id: "formation", label: "フォーメーション", theme: "" },
         { id: "box", label: "ボックス", theme: "theme-box" }
       ];
@@ -413,14 +473,14 @@
       ];
     }
     return [
-      { id: "tri_1st", label: "軸馬(1着)→紐馬ながし", theme: "theme-nagashi" },
-      { id: "tri_multi1", label: "軸1頭・紐馬マルチ", theme: "theme-multi" },
-      { id: "tri_multi2", label: "軸2頭・紐馬マルチ", theme: "theme-multi" },
-      { id: "tri_2nd", label: "軸馬(2着)固定ながし", theme: "theme-nagashi" },
-      { id: "tri_3rd", label: "軸馬(3着)固定ながし", theme: "theme-nagashi" },
+      { id: "tri_1st", label: "1着固定ながし", theme: "theme-nagashi" },
+      { id: "tri_2nd", label: "2着固定ながし", theme: "theme-nagashi" },
+      { id: "tri_3rd", label: "3着固定ながし", theme: "theme-nagashi" },
       { id: "tri_12", label: "1・2着固定ながし", theme: "theme-nagashi" },
       { id: "tri_13", label: "1・3着固定ながし", theme: "theme-nagashi" },
       { id: "tri_23", label: "2・3着固定ながし", theme: "theme-nagashi" },
+      { id: "tri_multi1", label: "軸1頭・紐馬マルチ", theme: "theme-multi" },
+      { id: "tri_multi2", label: "軸2頭・紐馬マルチ", theme: "theme-multi" },
       { id: "formation", label: "フォーメーション", theme: "" },
       { id: "box", label: "ボックス", theme: "theme-box" }
     ];
@@ -437,6 +497,28 @@
     customOdds: {},
     cart: []
   };
+
+  let toastTimer = null;
+  let pendingOverlapUndo = null;
+
+  function showToast(message, durationMs = 4500, canUndo = false) {
+    const el = document.getElementById("toastNotice");
+    const msgEl = document.getElementById("toastMessage");
+    const undoBtn = document.getElementById("toastUndoBtn");
+    if (!el || !msgEl || !undoBtn) return;
+
+    msgEl.textContent = message;
+    undoBtn.style.display = canUndo ? "inline-block" : "none";
+    el.classList.add("show");
+
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+      undoBtn.style.display = "none";
+      pendingOverlapUndo = null;
+      toastTimer = null;
+    }, durationMs);
+  }
 
   function permutations(arr, r) {
     if (r === 1) return arr.map(v => [v]);
@@ -521,9 +603,7 @@
     if (m === "box") return [{ idx: 0, title: "ボックス対象馬", sub: `${t.count}頭以上選択` }];
 
     if (m === "axis_himo") {
-      if (t.count === 1) {
-        return [{ idx: 0, title: "軸馬・対象馬", sub: "選択した番号が買い目" }];
-      }
+      if (t.count === 1) return [{ idx: 0, title: "軸馬・対象馬", sub: "選択した番号が買い目" }];
       return [
         { idx: 0, title: "軸馬（◎）", sub: "軸にする番号" },
         { idx: 1, title: "紐馬（△・相手）", sub: "流す相手番号" }
@@ -531,12 +611,12 @@
     }
 
     if (m === "exacta_1st") return [
-      { idx: 0, title: "軸馬（1着固定）", sub: "1着に来る馬" },
-      { idx: 1, title: "紐馬（2着相手）", sub: "2着に来る馬" }
+      { idx: 0, title: "1着固定馬", sub: "1着に来る馬" },
+      { idx: 1, title: "2着紐馬", sub: "2着に来る馬" }
     ];
     if (m === "exacta_2nd") return [
-      { idx: 0, title: "紐馬（1着相手）", sub: "1着に来る馬" },
-      { idx: 1, title: "軸馬（2着固定）", sub: "2着に来る馬" }
+      { idx: 0, title: "2着固定馬", sub: "2着に来る馬" },
+      { idx: 1, title: "1着紐馬", sub: "1着に来る馬" }
     ];
     if (m === "exacta_multi") return [
       { idx: 0, title: "軸馬（マルチ）", sub: "1着・2着表裏" },
@@ -553,31 +633,31 @@
     ];
 
     if (m === "tri_1st") return [
-      { idx: 0, title: "軸馬（1着固定）", sub: "1着馬" },
-      { idx: 1, title: "紐馬（2・3着）", sub: "2頭以上選択" }
+      { idx: 0, title: "1着固定馬", sub: "1着馬" },
+      { idx: 1, title: "2・3着紐馬", sub: "2頭以上選択" }
     ];
     if (m === "tri_2nd") return [
-      { idx: 0, title: "軸馬（2着固定）", sub: "2着馬" },
-      { idx: 1, title: "紐馬（1・3着）", sub: "2頭以上選択" }
+      { idx: 0, title: "2着固定馬", sub: "2着馬" },
+      { idx: 1, title: "1・3着紐馬", sub: "2頭以上選択" }
     ];
     if (m === "tri_3rd") return [
-      { idx: 0, title: "軸馬（3着固定）", sub: "3着馬" },
-      { idx: 1, title: "紐馬（1・2着）", sub: "2頭以上選択" }
+      { idx: 0, title: "3着固定馬", sub: "3着馬" },
+      { idx: 1, title: "1・2着紐馬", sub: "2頭以上選択" }
     ];
     if (m === "tri_12") return [
-      { idx: 0, title: "1着固定", sub: "1着馬" },
-      { idx: 1, title: "2着固定", sub: "2着馬" },
-      { idx: 2, title: "紐馬（3着相手）", sub: "3着に来る馬" }
+      { idx: 0, title: "1着固定馬", sub: "1着馬" },
+      { idx: 1, title: "2着固定馬", sub: "2着馬" },
+      { idx: 2, title: "3着紐馬", sub: "3着に来る馬" }
     ];
     if (m === "tri_13") return [
-      { idx: 0, title: "1着固定", sub: "1着馬" },
-      { idx: 1, title: "紐馬（2着相手）", sub: "2着に来る馬" },
-      { idx: 2, title: "3着固定", sub: "3着馬" }
+      { idx: 0, title: "1着固定馬", sub: "1着馬" },
+      { idx: 1, title: "3着固定馬", sub: "3着馬" },
+      { idx: 2, title: "2着紐馬", sub: "2着に来る馬" }
     ];
     if (m === "tri_23") return [
-      { idx: 0, title: "紐馬（1着相手）", sub: "1着に来る馬" },
-      { idx: 1, title: "2着固定", sub: "2着馬" },
-      { idx: 2, title: "3着固定", sub: "3着馬" }
+      { idx: 0, title: "2着固定馬", sub: "2着馬" },
+      { idx: 1, title: "3着固定馬", sub: "3着馬" },
+      { idx: 2, title: "1着紐馬", sub: "1着に来る馬" }
     ];
     if (m === "tri_multi1") return [
       { idx: 0, title: "軸1頭（マルチ）", sub: "1〜3着どこでも" },
@@ -594,14 +674,37 @@
     }));
   }
 
-  function generateTickets() {
+  function getOverlappingNumbers() {
+    const t = BET_TYPES.find(x => x.id === state.type);
+    if (!t || t.allowSame) return [];
+
+    const rowDefs = getRowDefinitions();
+    if (rowDefs.length < 2) return [];
+
+    const activeSets = rowDefs.map(r => state.rows[r.idx]);
+    const overlap = new Set();
+    for (let i = 0; i < activeSets.length; i++) {
+      for (let j = i + 1; j < activeSets.length; j++) {
+        for (const n of activeSets[i]) {
+          if (activeSets[j].has(n)) overlap.add(n);
+        }
+      }
+    }
+    return [...overlap].sort((a, b) => a - b);
+  }
+
+  function generateTicketsWithMeta() {
     const t = BET_TYPES.find(x => x.id === state.type);
     const m = state.method;
     const seen = new Set();
     const tickets = [];
+    let excludedCount = 0;
 
     const add = (arr) => {
-      if (!t.allowSame && new Set(arr).size !== t.count) return;
+      if (!t.allowSame && new Set(arr).size !== t.count) {
+        excludedCount++;
+        return;
+      }
       const key = t.ordered ? arr.join("→") : [...arr].sort((a, b) => a - b).join("-");
       if (!seen.has(key)) {
         seen.add(key);
@@ -614,7 +717,8 @@
     const r2 = [...state.rows[2]].sort((a, b) => a - b);
 
     if (m === "axis_himo") {
-      return generateAxisHimoByType(t, state.rows[0], state.rows[1]);
+      const raw = generateAxisHimoByType(t, state.rows[0], state.rows[1]);
+      return { tickets: raw, excludedCount: 0, overlapNumbers: getOverlappingNumbers() };
     } else if (m === "box") {
       if (t.allowSame) {
         for (let i = 0; i < r0.length; i++)
@@ -623,13 +727,12 @@
         const list = t.ordered ? permutations(r0, t.count) : combinations(r0, t.count);
         list.forEach(add);
       }
-    } else if (m === "exacta_1st" || m === "exacta_2nd") {
+    } else if (m === "exacta_1st") {
       for (const a of r0) for (const b of r1) add([a, b]);
+    } else if (m === "exacta_2nd") {
+      for (const b of r0) for (const a of r1) add([a, b]);
     } else if (m === "exacta_multi") {
-      for (const a of r0) for (const b of r1) {
-        add([a, b]);
-        add([b, a]);
-      }
+      for (const a of r0) for (const b of r1) { add([a, b]); add([b, a]); }
     } else if (m === "trio_1axis") {
       for (const a of r0) for (const [b, c] of combinations(r1, 2)) add([a, b, c]);
     } else if (m === "trio_2axis") {
@@ -640,7 +743,13 @@
       for (const b of r0) for (const [a, c] of permutations(r1, 2)) add([a, b, c]);
     } else if (m === "tri_3rd") {
       for (const c of r0) for (const [a, b] of permutations(r1, 2)) add([a, b, c]);
-    } else if (m === "tri_12" || m === "tri_13" || m === "tri_23" || m === "formation") {
+    } else if (m === "tri_12") {
+      for (const a of r0) for (const b of r1) for (const c of r2) add([a, b, c]);
+    } else if (m === "tri_13") {
+      for (const a of r0) for (const c of r1) for (const b of r2) add([a, b, c]);
+    } else if (m === "tri_23") {
+      for (const b of r0) for (const c of r1) for (const a of r2) add([a, b, c]);
+    } else if (m === "formation") {
       if (t.count === 2) {
         for (const a of r0) for (const b of r1) add([a, b]);
       } else if (t.count === 3) {
@@ -660,7 +769,11 @@
       }
     }
 
-    return tickets;
+    return { tickets, excludedCount, overlapNumbers: getOverlappingNumbers() };
+  }
+
+  function generateTickets() {
+    return generateTicketsWithMeta().tickets;
   }
 
   function calculateAllocations(tickets) {
@@ -673,21 +786,17 @@
         const amt = state.customAmounts[key] ?? unit;
         return { key, amount: amt, odds: null, payout: null };
       });
-      const total = rows.reduce((s, r) => s + r.amount, 0);
-      return { rows, total, syntheticOdds: null };
+      return { rows, total: rows.reduce((s, r) => s + r.amount, 0), syntheticOdds: null };
     }
 
     if (state.allocMode === "budget") {
       const budget = Math.max(n * 100, Math.floor((Number(state.totalBudget) || 100) / 100) * 100);
       const baseUnit = Math.floor(budget / n / 100) * 100;
       let remainderUnits = Math.floor((budget - baseUnit * n) / 100);
-
-      const rows = tickets.map((key, idx) => {
-        const extra = idx < remainderUnits ? 100 : 0;
-        return { key, amount: baseUnit + extra, odds: null, payout: null };
-      });
-      const total = rows.reduce((s, r) => s + r.amount, 0);
-      return { rows, total, syntheticOdds: null };
+      const rows = tickets.map((key, idx) => ({
+        key, amount: baseUnit + (idx < remainderUnits ? 100 : 0), odds: null, payout: null
+      }));
+      return { rows, total: rows.reduce((s, r) => s + r.amount, 0), syntheticOdds: null };
     }
 
     const budget = Math.max(n * 100, Math.floor((Number(state.totalBudget) || 1000) / 100) * 100);
@@ -726,39 +835,35 @@
       const odds = oddsList[i];
       return { key, amount, odds, payout: Math.round(amount * odds) };
     });
-    const total = rows.reduce((s, r) => s + r.amount, 0);
-    return { rows, total, syntheticOdds };
+    return { rows, total: rows.reduce((s, r) => s + r.amount, 0), syntheticOdds };
   }
 
   function renderSheet() {
-    const tWrap = document.getElementById("typeSelector");
-    tWrap.innerHTML = BET_TYPES.map(t => `
+    document.getElementById("typeSelector").innerHTML = BET_TYPES.map(t => `
       <button class="oval-btn ${state.type === t.id ? "active" : ""}" onclick="selectType('${t.id}')">${t.label}</button>
     `).join("");
 
     const methods = getAvailableMethods(state.type);
-    if (!methods.some(m => m.id === state.method)) {
-      state.method = methods[0].id;
-    }
+    if (!methods.some(m => m.id === state.method)) state.method = methods[0].id;
 
-    const mWrap = document.getElementById("methodSelector");
-    mWrap.innerHTML = methods.map(m => `
+    document.getElementById("methodSelector").innerHTML = methods.map(m => `
       <button class="oval-btn ${state.method === m.id ? "active" : ""}" onclick="selectMethod('${m.id}')">${m.label}</button>
     `).join("");
 
     const activeMethodObj = methods.find(m => m.id === state.method);
-    const sheetCard = document.getElementById("sheetCard");
-    sheetCard.className = "sheet " + (activeMethodObj ? activeMethodObj.theme : "");
+    document.getElementById("sheetCard").className = "sheet " + (activeMethodObj ? activeMethodObj.theme : "");
 
     const t = BET_TYPES.find(x => x.id === state.type);
     const rowDefs = getRowDefinitions();
-    const rowsContainer = document.getElementById("markRowsContainer");
+    const overlapSet = new Set(getOverlappingNumbers());
 
-    rowsContainer.innerHTML = rowDefs.map(r => {
+    document.getElementById("markRowsContainer").innerHTML = rowDefs.map(r => {
       let ovals = "";
       for (let num = 1; num <= t.max; num++) {
-        const isActive = state.rows[r.idx].has(num) ? "active" : "";
-        ovals += `<div class="num-oval ${isActive}" onclick="toggleMark(${r.idx}, ${num})">${num}</div>`;
+        const classes = ["num-oval"];
+        if (state.rows[r.idx].has(num)) classes.push("active");
+        if (overlapSet.has(num)) classes.push("overlap");
+        ovals += `<div class="${classes.join(" ")}" onclick="toggleMark(${r.idx}, ${num})" title="${overlapSet.has(num) ? "他行と重複中" : ""}">${num}</div>`;
       }
       return `
         <div class="mark-line">
@@ -773,6 +878,79 @@
     }).join("");
   }
 
+  function renderOverlapNotices(meta) {
+    const sheetEl = document.getElementById("overlapNoticeSheet");
+    const panelEl = document.getElementById("overlapNoticePanel");
+    const clearBtn = document.getElementById("btnClearOverlap");
+
+    const hasOverlap = meta.overlapNumbers.length > 0;
+    const hasExcluded = meta.excludedCount > 0;
+
+    if (clearBtn) {
+      clearBtn.style.display = hasOverlap ? "inline-block" : "none";
+    }
+
+    if (!hasOverlap && !hasExcluded) {
+      sheetEl.style.display = "none";
+      panelEl.style.display = "none";
+      sheetEl.textContent = "";
+      panelEl.textContent = "";
+      return;
+    }
+
+    const numsText = hasOverlap ? `重複馬番: ${meta.overlapNumbers.join("番, ")}番` : "";
+    const exclText = hasExcluded ? `同一馬番による除外: ${meta.excludedCount.toLocaleString()}点` : "";
+    const combined = [numsText, exclText].filter(Boolean).join(" / ");
+
+    sheetEl.style.display = "block";
+    sheetEl.textContent = `⚠ ${combined}（同一馬番を含む買い目は自動除外されます）`;
+
+    panelEl.style.display = "block";
+    panelEl.textContent = `注意: ${combined}`;
+  }
+
+  function clearOverlapFromSecondaryRows() {
+    const t = BET_TYPES.find(x => x.id === state.type);
+    if (!t || t.allowSame) return;
+
+    const rowDefs = getRowDefinitions();
+    if (rowDefs.length < 2) return;
+
+    const primarySet = state.rows[rowDefs[0].idx];
+    const snapshotRows = state.rows.map(s => new Set(s));
+    const snapshotAmounts = { ...state.customAmounts };
+    const removedNums = new Set();
+
+    for (let i = 1; i < rowDefs.length; i++) {
+      const targetSet = state.rows[rowDefs[i].idx];
+      for (const num of primarySet) {
+        if (targetSet.delete(num)) removedNums.add(num);
+      }
+    }
+
+    if (removedNums.size > 0) {
+      pendingOverlapUndo = {
+        rows: snapshotRows,
+        customAmounts: snapshotAmounts
+      };
+      const sorted = [...removedNums].sort((a, b) => a - b);
+      state.customAmounts = {};
+      refreshAll();
+      showToast(`${sorted.map(n => `${n}番`).join(", ")} を紐馬側から解除しました`, 5000, true);
+    }
+  }
+
+  function undoClearOverlap() {
+    if (!pendingOverlapUndo) return;
+
+    state.rows = pendingOverlapUndo.rows.map(s => new Set(s));
+    state.customAmounts = { ...pendingOverlapUndo.customAmounts };
+    pendingOverlapUndo = null;
+
+    refreshAll();
+    showToast("重複解除を元に戻しました", 2000, false);
+  }
+
   function renderAxisHimoPanel(tickets) {
     const r0 = [...state.rows[0]].sort((a, b) => a - b);
     const r1 = [...state.rows[1]].sort((a, b) => a - b);
@@ -782,14 +960,11 @@
     document.getElementById("comboCountLabel").textContent = tickets.length.toLocaleString();
 
     const chipsArea = document.getElementById("comboChipsArea");
-    if (tickets.length === 0) {
-      chipsArea.innerHTML = `<span style="color:#94a3b8; font-size:0.78rem;">軸馬と紐馬をマークすると、ここに具体的な組合せがすべて表示されます。</span>`;
-    } else {
-      chipsArea.innerHTML = tickets.map(k => `<span class="combo-chip">${k}</span>`).join("");
-    }
+    chipsArea.innerHTML = tickets.length
+      ? tickets.map(k => `<span class="combo-chip">${k}</span>`).join("")
+      : `<span style="color:#94a3b8; font-size:0.78rem;">マークすると、ここに具体的な組合せがすべて表示されます。</span>`;
 
-    const allGrid = document.getElementById("allTypesComboGrid");
-    allGrid.innerHTML = BET_TYPES.map(t => {
+    document.getElementById("allTypesComboGrid").innerHTML = BET_TYPES.map(t => {
       const combos = generateAxisHimoByType(t, state.rows[0], state.rows[1]);
       return `
         <div class="type-combo-card">
@@ -813,10 +988,8 @@
 
   function copyCombinations() {
     const tickets = generateTickets();
-    if (tickets.length === 0) return;
-    navigator.clipboard?.writeText(tickets.join(" / ")).then(() => {
-      showCopyNotice("コピー完了");
-    });
+    if (!tickets.length) return;
+    navigator.clipboard?.writeText(tickets.join(" / ")).then(() => showCopyNotice("コピー完了"));
   }
 
   function copyAllTypesCombinations() {
@@ -824,16 +997,13 @@
       const combos = generateAxisHimoByType(t, state.rows[0], state.rows[1]);
       return `【${t.label}（${combos.length}点）】${combos.length ? combos.join(" / ") : "なし"}`;
     });
-    navigator.clipboard?.writeText(lines.join("\n")).then(() => {
-      showCopyNotice("全8券種コピー完了");
-    });
+    navigator.clipboard?.writeText(lines.join("\n")).then(() => showCopyNotice("全8券種コピー完了"));
   }
 
   function renderAllocControls() {
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.alloc === state.allocMode);
     });
-
     const area = document.getElementById("allocInputArea");
     if (state.allocMode === "flat") {
       area.innerHTML = `
@@ -857,27 +1027,22 @@
   }
 
   function renderTicketsAndTotals() {
-    const tickets = generateTickets();
+    const meta = generateTicketsWithMeta();
+    const tickets = meta.tickets;
+    renderOverlapNotices(meta);
     renderAxisHimoPanel(tickets);
 
     const { rows, total, syntheticOdds } = calculateAllocations(tickets);
-    const curPoints = rows.length;
-
     const listPoints = state.cart.reduce((s, item) => s + item.points, 0);
     const listAmount = state.cart.reduce((s, item) => s + item.totalAmount, 0);
-    const grandPoints = curPoints + listPoints;
-    const grandAmount = total + listAmount;
 
-    document.getElementById("curPoints").textContent = curPoints.toLocaleString();
+    document.getElementById("curPoints").textContent = rows.length.toLocaleString();
     document.getElementById("curAmount").textContent = total.toLocaleString();
-
     document.getElementById("cartCount").textContent = state.cart.length;
     document.getElementById("listPoints").textContent = listPoints.toLocaleString();
     document.getElementById("listAmount").textContent = listAmount.toLocaleString();
-
-    document.getElementById("grandPoints").textContent = grandPoints.toLocaleString();
-    document.getElementById("grandAmount").textContent = grandAmount.toLocaleString();
-
+    document.getElementById("grandPoints").textContent = (rows.length + listPoints).toLocaleString();
+    document.getElementById("grandAmount").textContent = (total + listAmount).toLocaleString();
     document.getElementById("bannerSheets").textContent = state.cart.length;
     document.getElementById("bannerPoints").textContent = listPoints.toLocaleString();
     document.getElementById("bannerAmount").textContent = listAmount.toLocaleString();
@@ -889,7 +1054,7 @@
       isOddsMode && syntheticOdds ? `合成オッズ: ${syntheticOdds.toFixed(2)}倍` : "合成オッズ: オッズ均等モードで表示";
 
     const tbody = document.getElementById("ticketsTableBody");
-    if (rows.length === 0) {
+    if (!rows.length) {
       tbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8; text-align:center; padding:16px;">マークを選択すると買い目が生成されます</td></tr>`;
     } else {
       tbody.innerHTML = rows.map(r => `
@@ -909,7 +1074,7 @@
 
   function renderCart() {
     const cartEl = document.getElementById("cartList");
-    if (state.cart.length === 0) {
+    if (!state.cart.length) {
       cartEl.innerHTML = `<div style="color:#94a3b8; font-size:0.82rem;">「＋ 投票リストに追加」を押すと、ここに複数シートが合算されます。</div>`;
       return;
     }
@@ -929,106 +1094,46 @@
   }
 
   function selectType(typeId) {
+    pendingOverlapUndo = null;
     state.type = typeId;
     const t = BET_TYPES.find(x => x.id === typeId);
-    state.rows.forEach(set => {
-      for (const n of set) if (n > t.max) set.delete(n);
-    });
+    state.rows.forEach(set => { for (const n of set) if (n > t.max) set.delete(n); });
     const available = getAvailableMethods(typeId);
-    if (!available.some(m => m.id === state.method)) {
-      state.method = available[0].id;
-    }
+    if (!available.some(m => m.id === state.method)) state.method = available[0].id;
     state.customAmounts = {};
     refreshAll();
   }
-
-  function selectMethod(methodId) {
-    state.method = methodId;
-    state.customAmounts = {};
-    refreshAll();
-  }
-
-  function toggleMark(rowIdx, num) {
-    const set = state.rows[rowIdx];
-    set.has(num) ? set.delete(num) : set.add(num);
-    refreshAll();
-  }
-
-  function clearRow(rowIdx) {
-    state.rows[rowIdx].clear();
-    refreshAll();
-  }
-
-  function clearSheetMarks() {
-    state.rows.forEach(s => s.clear());
-    state.customAmounts = {};
-    state.customOdds = {};
-    refreshAll();
-  }
-
-  function setAllocMode(mode) {
-    state.allocMode = mode;
-    refreshAll();
-  }
-
-  function setFlatUnit(val) {
-    state.unitPrice = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100);
-    state.customAmounts = {};
-    refreshAll();
-  }
-
-  function setBudget(val) {
-    state.totalBudget = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100);
-    refreshAll();
-  }
-
-  function updateTicketAmount(key, val) {
-    state.customAmounts[key] = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100);
-    renderTicketsAndTotals();
-  }
-
-  function updateTicketOdds(key, val) {
-    state.customOdds[key] = Math.max(1.0, Number(val) || 1.0);
-    renderTicketsAndTotals();
-  }
+  function selectMethod(methodId) { pendingOverlapUndo = null; state.method = methodId; state.customAmounts = {}; refreshAll(); }
+  function toggleMark(rowIdx, num) { const s = state.rows[rowIdx]; s.has(num) ? s.delete(num) : s.add(num); refreshAll(); }
+  function clearRow(rowIdx) { state.rows[rowIdx].clear(); refreshAll(); }
+  function clearSheetMarks() { pendingOverlapUndo = null; state.rows.forEach(s => s.clear()); state.customAmounts = {}; state.customOdds = {}; refreshAll(); }
+  function setAllocMode(mode) { state.allocMode = mode; refreshAll(); }
+  function setFlatUnit(val) { state.unitPrice = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100); state.customAmounts = {}; refreshAll(); }
+  function setBudget(val) { state.totalBudget = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100); refreshAll(); }
+  function updateTicketAmount(key, val) { state.customAmounts[key] = Math.max(100, Math.floor((Number(val) || 100) / 100) * 100); renderTicketsAndTotals(); }
+  function updateTicketOdds(key, val) { state.customOdds[key] = Math.max(1.0, Number(val) || 1.0); renderTicketsAndTotals(); }
 
   function addToCart() {
+    pendingOverlapUndo = null;
     const tickets = generateTickets();
-    if (tickets.length === 0) return;
-
+    if (!tickets.length) return;
     const { rows, total } = calculateAllocations(tickets);
     const t = BET_TYPES.find(x => x.id === state.type);
     const m = getAvailableMethods(state.type).find(x => x.id === state.method);
-
     const previewList = rows.slice(0, 12).map(r => `${r.key}(${r.amount}円)`).join(", ");
     const summaryText = rows.length > 12 ? `${previewList} ...ほか${rows.length - 12}点` : previewList;
 
     state.cart.push({
-      typeId: t.id,
-      typeLabel: t.label,
-      methodLabel: m.label,
-      points: rows.length,
-      totalAmount: total,
-      details: rows,
-      summaryText
+      typeId: t.id, typeLabel: t.label, methodLabel: m.label,
+      points: rows.length, totalAmount: total, details: rows, summaryText
     });
-
     clearSheetMarks();
     renderCart();
     renderTicketsAndTotals();
   }
 
-  function removeCartItem(idx) {
-    state.cart.splice(idx, 1);
-    renderCart();
-    renderTicketsAndTotals();
-  }
-
-  function clearCart() {
-    state.cart = [];
-    renderCart();
-    renderTicketsAndTotals();
-  }
+  function removeCartItem(idx) { state.cart.splice(idx, 1); renderCart(); renderTicketsAndTotals(); }
+  function clearCart() { state.cart = []; renderCart(); renderTicketsAndTotals(); }
 
   function exportCartJson() {
     const blob = new Blob([JSON.stringify(state.cart, null, 2)], { type: "application/json" });
@@ -1047,25 +1152,14 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (Array.isArray(parsed)) {
-          state.cart = parsed;
-          renderCart();
-          renderTicketsAndTotals();
-        }
-      } catch (err) {
-        alert("JSONファイルの読み込みに失敗しました。");
-      }
+        if (Array.isArray(parsed)) { state.cart = parsed; renderCart(); renderTicketsAndTotals(); }
+      } catch { alert("JSONファイルの読み込みに失敗しました。"); }
     };
     reader.readAsText(file);
     e.target.value = "";
   }
 
-  function refreshAll() {
-    renderSheet();
-    renderAllocControls();
-    renderTicketsAndTotals();
-  }
-
+  function refreshAll() { renderSheet(); renderAllocControls(); renderTicketsAndTotals(); }
   refreshAll();
 </script>
 </body>
